@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d18" />
+    <meta
+      name="description"
+      content="A local webcam and MediaPipe hand-tracking instrument prototype."
+    />
+    <title>Airkeys · Hand tracking</title>
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <canvas id="stage" aria-label="Mirrored webcam with hand tracking overlay"></canvas>
+      <video id="camera" class="camera-source" muted playsinline></video>
+
+      <header class="topbar glass-panel">
+        <a class="brand" href="#" aria-label="Airkeys home">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>
+            <strong>AIRKEYS</strong>
+            <small>FINGER MAP / M5</small>
+          </span>
+        </a>
+        <div class="status-cluster" aria-live="polite">
+          <span class="status-pill" data-state="idle" id="camera-status">
+            <i></i> Camera idle
+          </span>
+          <span class="status-pill" data-state="idle" id="tracking-status">
+            <i></i> Tracker idle
+          </span>
+          <span class="status-pill" data-state="idle" id="audio-status">
+            <i></i> Audio idle
+          </span>
+        </div>
+        <div class="topbar-actions">
+          <button id="panic-button" class="panic-button" type="button" aria-label="Stop all sounds">Panic</button>
+          <button id="fullscreen-button" class="icon-button" type="button" aria-label="Toggle fullscreen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5m13 5h5v-5" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="performance-controls glass-panel" aria-label="Performance controls">
+        <label class="performance-field" for="instrument-select">
+          <span>Instrument</span>
+          <select id="instrument-select" aria-label="Choose instrument"></select>
+        </label>
+        <div class="performance-divider" aria-hidden="true"></div>
+        <div class="performance-field octave-field">
+          <span>Octave</span>
+          <div class="octave-stepper">
+            <button id="octave-down" type="button" aria-label="Lower octave">−</button>
+            <output id="octave-value" aria-live="polite">0</output>
+            <button id="octave-up" type="button" aria-label="Raise octave">+</button>
+          </div>
+        </div>
+        <div class="performance-divider chord-divider" aria-hidden="true"></div>
+        <label class="performance-field chord-field" for="chord-select">
+          <span>Chord chart</span>
+          <select id="chord-select" aria-label="Choose chord"></select>
+        </label>
+        <div class="chord-notes" aria-label="Keys to press">
+          <span>Press these keys</span>
+          <output id="chord-note-list" aria-live="polite">C4 · E4 · G4</output>
+          <small id="chord-voicing">Root position</small>
+        </div>
+      </section>
+
+      <section id="hero" class="hero-panel glass-panel">
+        <p class="eyebrow">Computer vision instrument</p>
+        <h1>Your hand.<br /><span>Your sound.</span></h1>
+        <p class="hero-copy">
+          Curl a finger to play its mapped note, relax to release, and combine fingers to build chords.
+        </p>
+        <button id="start-button" class="primary-button" type="button">
+          <span>Start Instrument</span><b aria-hidden="true">→</b>
+        </button>
+        <button id="retry-button" class="secondary-button" type="button" hidden>Try again</button>
+        <p id="start-note" class="privacy-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z" /></svg>
+          Camera and audio stay on this device and begin only after you start.
+        </p>
+      </section>
+
+      <section id="loading-panel" class="loading-panel glass-panel" hidden aria-live="polite">
+        <span class="loader" aria-hidden="true"></span>
+        <div><strong id="loading-title">Preparing camera</strong><small id="loading-detail">Waiting for permission…</small></div>
+      </section>
+
+      <aside class="debug-panel glass-panel">
+        <details>
+          <summary><span>Signal monitor</span><kbd>D</kbd></summary>
+          <dl class="debug-grid">
+            <div><dt>Tracked tips</dt><dd id="debug-detected">No</dd></div>
+            <div><dt>Handedness</dt><dd id="debug-handedness">—</dd></div>
+            <div><dt>Index raw X</dt><dd id="debug-raw-x">—</dd></div>
+            <div><dt>Index raw Y</dt><dd id="debug-raw-y">—</dd></div>
+            <div><dt>Index smooth X</dt><dd id="debug-smooth-x">—</dd></div>
+            <div><dt>Index smooth Y</dt><dd id="debug-smooth-y">—</dd></div>
+            <div><dt>Index velocity X</dt><dd id="debug-velocity-x">—</dd></div>
+            <div><dt>Index velocity Y</dt><dd id="debug-velocity-y">—</dd></div>
+            <div><dt>Index down velocity</dt><dd id="debug-downward-velocity">—</dd></div>
+            <div><dt>Confidence</dt><dd id="debug-confidence">—</dd></div>
+            <div class="wide"><dt>Finger states · L/R + T I M R P</dt><dd id="debug-state">No hands</dd></div>
+            <div class="wide"><dt>Finger curl scores</dt><dd id="debug-hovered-key">—</dd></div>
+            <div><dt>Active notes</dt><dd id="debug-active-key">—</dd></div>
+            <div class="wide"><dt>Finger velocities</dt><dd id="debug-note-velocity">—</dd></div>
+            <div class="wide"><dt>Last gesture</dt><dd id="debug-last-gesture">None</dd></div>
+            <div><dt>Audio state</dt><dd id="debug-audio-state">uninitialized</dd></div>
+            <div><dt>Active voices</dt><dd id="debug-active-voices">0</dd></div>
+            <div><dt>Instrument</dt><dd id="debug-instrument">piano</dd></div>
+            <div><dt>Octave shift</dt><dd id="debug-octave">0</dd></div>
+            <div><dt>Video</dt><dd id="debug-video">—</dd></div>
+            <div><dt>FPS</dt><dd id="debug-fps">—</dd></div>
+            <div><dt>Inference</dt><dd id="debug-inference">—</dd></div>
+            <div class="wide"><dt>Error</dt><dd id="debug-error">None</dd></div>
+          </dl>
+        </details>
+      </aside>
+
+      <div class="tracking-hint" id="tracking-hint" hidden>
+        <span class="hint-icon" aria-hidden="true">☝</span>
+        <span><strong>Both hands are live</strong><small>Curl a finger to play · relax it to release</small></span>
+      </div>
+
+      <footer class="footer-note">10 FINGER NOTES <span></span> 7 CHORDS <span></span> 5 OCTAVES <span></span> TEN VOICES</footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
