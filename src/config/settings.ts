@@ -19,8 +19,10 @@ export const CAMERA_CONSTRAINTS: Readonly<MediaTrackConstraints> = Object.freeze
   facingMode: { ideal: "user" },
 });
 
-export const HAND_LANDMARKER_MODEL_PATH = "/models/hand_landmarker.task";
-export const MEDIAPIPE_WASM_PATH = "/wasm";
+// BASE_URL is "/" locally and "/airkeys/" in the GitHub Pages build (see
+// vite.config.ts), so these stay correct in both environments.
+export const HAND_LANDMARKER_MODEL_PATH = `${import.meta.env.BASE_URL}models/hand_landmarker.task`;
+export const MEDIAPIPE_WASM_PATH = `${import.meta.env.BASE_URL}wasm`;
 
 export const KEYBOARD_SETTINGS = Object.freeze({
   width: 0.92,

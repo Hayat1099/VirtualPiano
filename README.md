@@ -1,4 +1,6 @@
-# Airkeys — Finger-mapped prototype
+# VirtualPiano (Airkeys) — Finger-mapped prototype
+
+A vibecoded project built in my free time. It started as an experiment on TouchDesigner, and I thought: why not build a web app that does the same thing? So now you have piano keys on your fingertips... literally.
 
 Airkeys is a local browser-based hand-gesture instrument. It maps ten notes directly to the ten fingers: curl a finger to play its note, hold the curl to sustain it, and relax the finger to release it.
 
@@ -184,3 +186,11 @@ Vitest covers:
 ## Next milestone
 
 A later tuning pass can expose curl thresholds as live controls and refine thumb sensitivity from real hand-camera feedback.
+
+## Live demo
+
+https://hayat1099.github.io/VirtualPiano/
+
+## License
+
+MIT — see [LICENSE](LICENSE).
